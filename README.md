@@ -60,7 +60,33 @@ To look up additional SR OS operational YANG paths (`/state/...`) to add to `con
 
 ## 2. Deployment, Testing, and Verification Walkthrough
 
-### Step 1: Deploy the Lab and Check Container Status
+### Step 1: Load the SR-SIM Image and License
+
+Because Nokia SR-SIM is licensed software, it is not pulled from a public container registry. Load the downloaded `.tar.xz` image archive into Docker, check the loaded repository/tag (Nokia SR-SIM archives typically load as `localhost/nokia/srsim:26.10.R1`), and retag it to `srsim:26.10.R1` to match `sros-kafka.clab.yml`:
+
+```bash
+docker load -i srsim-26.10.R1.tar.xz
+docker images | grep srsim
+docker tag localhost/nokia/srsim:26.10.R1 srsim:26.10.R1
+```
+
+If `docker load` imported the image under a different repository name, replace `localhost/nokia/srsim:26.10.R1` with the exact `REPOSITORY:TAG` printed by `docker load`.
+
+Copy your SR-SIM license file to `~/licenses/srsim26.lic` (outside the repository directory):
+
+```bash
+mkdir -p ~/licenses
+cp /path/to/your/srsim-license.lic ~/licenses/srsim26.lic
+```
+
+Confirm both the Docker tag and license file are present before deploying:
+
+```bash
+docker images srsim:26.10.R1
+ls -l ~/licenses/srsim26.lic
+```
+
+### Step 2: Deploy the Lab and Check Container Status
 
 Run `make help` at any time to see all available commands. Verify that `~/licenses/srsim26.lic` exists, then deploy the topology:
 
@@ -78,7 +104,7 @@ make status
 
 Confirm all five containers (`sros1`, `sros2`, `kafka`, `kafka-ui`, `gnmic`) report a running state with their expected `172.30.30.x` management addresses. `make status` also lists the currently created Kafka topics.
 
-### Step 2: Verify SR OS Interfaces and eBGP Peering
+### Step 3: Verify SR OS Interfaces and eBGP Peering
 
 Connect to `sros1` over SSH (default Containerlab `nokia_srsim` credentials: `admin` / `NokiaSros1!`):
 
@@ -99,7 +125,7 @@ Expected results on `sros1`:
 - `show router bgp summary`: Neighbor `10.12.0.1` (`AS 65002`) in `Established` state with `1` received/active IPv4 route.
 - `show router route-table`: Local loopback `10.0.0.1/32` (`Local`), link subnet `10.12.0.0/31` (`Local`), and remote loopback `10.0.0.2/32` learned via `BGP` with next-hop `10.12.0.1`.
 
-### Step 3: Verify gNMIc Collector Logs and Kafka Topics
+### Step 4: Verify gNMIc Collector Logs and Kafka Topics
 
 Follow the `gnmic` container logs (press `Ctrl-C` to exit) to verify active gNMI subscriptions and Kafka producer connections without errors:
 
@@ -119,7 +145,7 @@ Confirm that all four telemetry topics are present and have non-zero offsets:
 - `sros.bgp-state`
 - `sros.system-health`
 
-### Step 4: Inspect Telemetry in Kafka UI and the Terminal
+### Step 5: Inspect Telemetry in Kafka UI and the Terminal
 
 #### Web Browser (Kafbat Kafka UI)
 
@@ -178,7 +204,7 @@ Each message contains:
 - `tags`: Metadata including `source` (`sros1` or `sros2`), `subscription-name`, and YANG list keys.
 - `values`: Trimmed leaf names and their current values.
 
-### Step 5: Test State-Change Propagation
+### Step 6: Test State-Change Propagation
 
 Open a terminal consumer watching the state topics (or all topics via `make consume`):
 
@@ -206,7 +232,7 @@ Verify recovery in the consumer output:
 1. `sros.port-state` records `oper-state` returning to `up`.
 2. `sros.bgp-state` records `session-state` returning to `Established`, with received/active routes returning to `1` once BGP route advertisement completes (up to ~30s with the default MRAI timer).
 
-### Step 6: Teardown
+### Step 7: Teardown
 
 Destroy the Containerlab topology and remove generated runtime directories:
 
