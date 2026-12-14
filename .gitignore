@@ -1,0 +1,20 @@
+# Containerlab runtime artifacts
+clab-*/
+.clab-*.bak
+.clab-*.yml.bak
+
+# Licenses (keep outside repository)
+*.lic
+
+# Agent metadata and scratch
+.agent/
+.gemini/
+
+# OS & editor temporary files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/

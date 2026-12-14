@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">SR OS to Kafka Streaming Telemetry</title>
+  <desc id="desc">Simplified topology diagram showing two Nokia SR OS routers (sros1 and sros2) connected via eBGP, streaming gNMI telemetry to gNMIc, which publishes events to Apache Kafka and Kafbat Kafka UI.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+    </style>
+
+    <!-- Canvas & Card Gradients -->
+    <linearGradient id="bg-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1222"/>
+    </linearGradient>
+
+    <linearGradient id="grad-nokia" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#112447"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+
+    <linearGradient id="grad-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c2635"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+
+    <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#261c12"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+
+    <linearGradient id="grad-violet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#201738"/>
+      <stop offset="100%" stop-color="#131c31"/>
+    </linearGradient>
+
+    <linearGradient id="nokia-disc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0044cc"/>
+    </linearGradient>
+
+    <!-- Arrow Markers -->
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#a855f7"/>
+    </marker>
+
+    <!-- 1. Nokia SR OS PE Router Icon (40x40) -->
+    <g id="icon-sros-pe">
+      <path d="M 4 17 L 4 27 C 4 32.2 11.2 36 20 36 C 28.8 36 36 32.2 36 27 L 36 17 Z" fill="#124191" stroke="#60a5fa" stroke-width="1.3" stroke-linejoin="round"/>
+      <ellipse cx="20" cy="17" rx="16" ry="8.5" fill="url(#nokia-disc)" stroke="#93c5fd" stroke-width="1.3"/>
+      <g stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M 10.5 13.5 L 16.5 15.8"/>
+        <path d="M 13.8 12.6 L 16.8 15.9 L 12.6 16.5"/>
+        <path d="M 29.5 20.5 L 23.5 18.2"/>
+        <path d="M 26.2 21.4 L 23.2 18.1 L 27.4 17.5"/>
+        <path d="M 22.8 15.8 L 28.8 13.2"/>
+        <path d="M 25.4 12.4 L 29.1 13.1 L 27.0 15.8"/>
+        <path d="M 17.2 18.2 L 11.2 20.8"/>
+        <path d="M 14.6 21.6 L 10.9 20.9 L 13.0 18.2"/>
+      </g>
+      <rect x="11" y="28.2" width="4" height="2.2" rx="1" fill="#38bdf8"/>
+      <rect x="17" y="29" width="6" height="2.2" rx="1" fill="#93c5fd"/>
+      <rect x="25" y="28.2" width="4" height="2.2" rx="1" fill="#34d399"/>
+    </g>
+
+    <!-- 2. OpenConfig gNMIc Product Mark (64x64) -->
+    <g id="icon-gnmic">
+      <g fill="#00c9ff" transform="matrix(0.802572,0,0,0.726893,13.2868,-8.3647) translate(-3.9334312,-2.9278063)">
+        <path d="M 15.5,23.2 C 15.1,23.2 15,23 15.2,22.7 L 17.3,20 c 0.2,-0.3 0.7,-0.5 1.1,-0.5 h 35.7 c 0.4,0 0.5,0.3 0.3,0.6 l -1.7,2.6 c -0.2,0.3 -0.7,0.6 -1,0.6 z"/>
+        <path d="M 0.4,32.4 C 0,32.4 -0.1,32.2 0.1,31.9 l 2.1,-2.7 c 0.2,-0.3 0.7,-0.5 1.1,-0.5 h 45.6 c 0.4,0 0.6,0.3 0.5,0.6 l -0.8,2.4 c -0.1,0.4 -0.5,0.6 -0.9,0.6 z"/>
+        <path d="m 24.6,41.6 c -0.4,0 -0.5,-0.3 -0.3,-0.6 l 1.4,-2.5 c 0.2,-0.3 0.6,-0.6 1,-0.6 h 20 c 0.4,0 0.6,0.3 0.6,0.7 L 47.1,41 c 0,0.4 -0.4,0.7 -0.7,0.7 z"/>
+      </g>
+      <path fill="#f8fafc" transform="matrix(0.802572,0,0,0.726893,-20.8465,13.0473)" d="m 81.169018,19.687914 q 1.178666,1.178666 1.594666,2.981332 0.485333,1.733332 0.138667,3.327998 -0.624,3.327999 -2.634665,5.615997 -1.941333,2.218666 -4.506665,3.605332 -2.565332,1.317332 -5.338664,1.941332 -2.703998,0.554667 -4.853331,0.554667 -1.247999,0 -3.466664,-0.277334 -2.149333,-0.277333 -4.090665,-1.178666 -0.554666,0.485333 -0.901333,1.317333 -0.346666,0.762666 -0.485333,1.386666 -0.346666,1.594666 0.554666,2.565332 0.970667,0.901333 4.298665,1.039999 l 7.210663,0.277334 q 3.050665,0.138666 5.47733,0.693333 2.426666,0.485333 3.951998,1.663999 1.594666,1.109332 2.149333,2.981332 0.623999,1.802665 0.06933,4.506664 -0.485333,2.634665 -2.149332,4.853331 -1.594666,2.287999 -4.437331,3.951998 -2.773332,1.663999 -6.794664,2.565332 -3.951998,0.970666 -9.221328,0.970666 -2.218666,0 -4.853331,-0.416 -2.565332,-0.346666 -4.783998,-1.455999 -2.149332,-1.109333 -3.327998,-3.119999 -1.178666,-1.941332 -0.554666,-5.06133 0.485333,-2.703999 2.149332,-4.922664 1.663999,-2.149333 3.674665,-3.466665 -1.178666,-1.109333 -1.525333,-2.426666 -0.346666,-1.386666 0,-3.119998 0.485333,-2.426666 2.010666,-4.437331 1.594666,-2.010666 3.327998,-3.397332 -1.594666,-1.594666 -2.079999,-3.674665 -0.416,-2.149332 0,-4.298664 0.693333,-3.466665 2.634666,-5.823997 1.941332,-2.426665 4.506664,-3.882665 2.634665,-1.455999 5.47733,-2.079999 2.842666,-0.693333 5.407998,-0.693333 1.871999,0 3.189331,0.138667 1.386666,0.138667 2.426666,0.346666 1.109332,0.138667 2.010665,0.277334 0.901333,0.138666 1.871999,0.138666 h 8.805329 l -1.317332,6.378664 h -1.04 q -1.039999,0 -2.287999,-0.06933 -1.178666,-0.138666 -2.287999,-0.277333 z M 60.993029,49.986565 q -1.455999,-0.06933 -3.397332,-0.208 -1.871999,-0.138666 -3.050665,-0.623999 -0.693333,0.831999 -1.247999,1.733332 -0.554667,0.970666 -0.832,2.218666 -0.346666,1.594665 0.138667,2.565332 0.554666,1.039999 1.594666,1.594666 1.039999,0.554666 2.495998,0.762666 1.525333,0.208 3.119999,0.208 5.68533,0 8.181329,-1.248 2.495999,-1.247999 2.981332,-3.466665 0.346666,-1.802665 -0.762667,-2.565332 -1.109332,-0.762666 -3.258665,-0.831999 z m 13.03466,-24.751987 q 0.346666,-1.663999 0,-2.773332 -0.277333,-1.178666 -1.109333,-1.871999 -0.762666,-0.693333 -1.871999,-0.970666 -1.109333,-0.346667 -2.357332,-0.346667 -1.248,0 -2.495999,0.346667 -1.247999,0.277333 -2.357332,0.970666 -1.039999,0.693333 -1.871999,1.871999 -0.762666,1.109333 -1.109333,2.773332 -0.277333,1.663999 0,2.842665 0.346667,1.109333 1.109333,1.802666 0.832,0.693333 1.941332,0.970666 1.109333,0.277333 2.357332,0.277333 1.248,0 2.495999,-0.277333 1.247999,-0.277333 2.287999,-0.901333 1.109333,-0.693333 1.871999,-1.802666 0.762666,-1.178666 1.109333,-2.911998 z"/>
+    </g>
+
+    <!-- 3. Apache Kafka Geometric Node-Graph Icon (24x24) -->
+    <g id="icon-kafka">
+      <path fill="#f8fafc" d="M9.71 2.136a1.43 1.43 0 0 0-2.047 0h-.007a1.48 1.48 0 0 0-.421 1.042c0 .41.161.777.422 1.039l.007.007c.257.264.616.426 1.019.426.404 0 .766-.162 1.027-.426l.003-.007c.261-.262.421-.629.421-1.039 0-.408-.159-.777-.421-1.042H9.71zM8.683 22.295c.404 0 .766-.167 1.027-.429l.003-.008c.261-.261.421-.631.421-1.036 0-.41-.159-.778-.421-1.044H9.71a1.42 1.42 0 0 0-1.027-.432 1.4 1.4 0 0 0-1.02.432h-.007c-.26.266-.422.634-.422 1.044 0 .406.161.775.422 1.036l.007.008c.258.262.617.429 1.02.429zm7.89-4.462c.359-.096.683-.33.882-.684l.027-.052a1.47 1.47 0 0 0 .114-1.067 1.454 1.454 0 0 0-.675-.896l-.021-.014a1.425 1.425 0 0 0-1.078-.132c-.36.091-.684.335-.881.686-.2.349-.241.75-.146 1.119.099.363.33.691.675.896h.002c.346.203.737.239 1.101.144zm-6.405-7.342a2.083 2.083 0 0 0-1.485-.627c-.58 0-1.103.242-1.482.627-.378.385-.612.916-.612 1.507s.233 1.124.612 1.514a2.08 2.08 0 0 0 2.967 0c.379-.39.612-.923.612-1.514s-.233-1.122-.612-1.507zm-.835-2.51c.843.141 1.6.552 2.178 1.144h.004c.092.093.182.196.265.299l1.446-.851a3.176 3.176 0 0 1-.047-1.808 3.149 3.149 0 0 1 1.456-1.926l.025-.016a3.062 3.062 0 0 1 2.345-.306c.77.21 1.465.721 1.898 1.482v.002c.431.757.518 1.626.313 2.408a3.145 3.145 0 0 1-1.456 1.928l-.198.118h-.02a3.095 3.095 0 0 1-2.154.201 3.127 3.127 0 0 1-1.514-.944l-1.444.848a4.162 4.162 0 0 1 0 2.879l1.444.846c.413-.47.939-.789 1.514-.944a3.041 3.041 0 0 1 2.371.319l.048.023v.002a3.17 3.17 0 0 1 1.408 1.906 3.215 3.215 0 0 1-.313 2.405l-.026.053-.003-.005a3.147 3.147 0 0 1-1.867 1.436 3.096 3.096 0 0 1-2.371-.318v-.006a3.156 3.156 0 0 1-1.456-1.927 3.175 3.175 0 0 1 .047-1.805l-1.446-.848a3.905 3.905 0 0 1-.265.294l-.004.005a3.938 3.938 0 0 1-2.178 1.138v1.699a3.09 3.09 0 0 1 1.56.862l.002.004c.565.572.914 1.368.914 2.243 0 .873-.35 1.664-.914 2.239l-.002.009a3.1 3.1 0 0 1-2.21.931 3.1 3.1 0 0 1-2.206-.93h-.002v-.009a3.186 3.186 0 0 1-.916-2.239c0-.875.35-1.672.916-2.243v-.004h.002a3.1 3.1 0 0 1 1.558-.862v-1.699a3.926 3.926 0 0 1-2.176-1.138l-.006-.005a4.098 4.098 0 0 1-1.173-2.874c0-1.122.452-2.136 1.173-2.872h.006a3.947 3.947 0 0 1 2.176-1.144V6.289a3.137 3.137 0 0 1-1.558-.864h-.002v-.004a3.192 3.192 0 0 1-.916-2.243c0-.871.35-1.669.916-2.243l.002-.002A3.084 3.084 0 0 1 8.683 0c.861 0 1.641.355 2.21.932v.002h.002c.565.574.914 1.372.914 2.243 0 .876-.35 1.667-.914 2.243l-.002.005a3.142 3.142 0 0 1-1.56.864v1.692zm8.121-1.129l-.012-.019a1.452 1.452 0 0 0-.87-.668 1.43 1.43 0 0 0-1.103.146h.002c-.347.2-.58.529-.677.896-.095.365-.054.768.146 1.119l.007.009c.2.347.519.579.874.673.357.103.755.059 1.098-.144l.019-.009a1.47 1.47 0 0 0 .657-.885 1.493 1.493 0 0 0-.141-1.118"/>
+    </g>
+
+    <!-- 4. Kafbat Kafka UI Emblem (16x17) -->
+    <g id="icon-kafbat">
+      <circle cx="8" cy="8.58" r="8" fill="#f8fafc"/>
+      <path d="M4.75773 2.62842C4.75773 2.62842 7.29142 6.23837 11.7986 7.97159C11.7986 7.97159 14.8056 5.45572 11.8981 9.07271C8.99049 12.6897 4.5637 14.8803 4.75773 14.6111C5.33474 13.8107 7.23785 12.2813 6.26513 11.338C8.17454 9.48627 3.87891 8.26547 3.87891 8.26547C4.99205 5.85605 4.75773 2.62842 4.75773 2.62842Z" fill="#171A1C"/>
+    </g>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="998" height="538" rx="16" fill="url(#bg-canvas)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="45" class="sans" font-size="22" font-weight="700" fill="#f8fafc" letter-spacing="-0.3">
+    SR OS to Kafka Streaming Telemetry
+  </text>
+  <line x1="36" y1="64" x2="964" y2="64" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 1: SR OS TOPOLOGY                                              -->
+  <!-- ====================================================================== -->
+  <g id="section-sros">
+    <rect x="36" y="84" width="928" height="164" rx="14" fill="#10192d" stroke="#1e3a5f" stroke-width="1.4"/>
+    <text x="56" y="110" class="sans" font-size="11.5" font-weight="700" fill="#60a5fa" letter-spacing="1.1">
+      SR OS TOPOLOGY
+    </text>
+
+    <!-- eBGP Link between sros1 and sros2 -->
+    <line x1="298" y1="176" x2="702" y2="176" stroke="#38bdf8" stroke-width="2.6"/>
+
+    <!-- Centered eBGP Pill -->
+    <rect x="462" y="161" width="76" height="30" rx="15" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="500" y="180.5" class="sans" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="middle">eBGP</text>
+
+    <!-- Node: sros1 -->
+    <g id="node-sros1">
+      <rect x="62" y="130" width="236" height="92" rx="12" fill="url(#grad-nokia)" stroke="#3b82f6" stroke-width="1.6"/>
+      <rect x="80" y="152" width="48" height="48" rx="11" fill="rgba(37,99,235,0.18)" stroke="rgba(96,165,250,0.45)" stroke-width="1"/>
+      <g transform="translate(84, 156)">
+        <use href="#icon-sros-pe" width="40" height="40"/>
+      </g>
+      <text x="142" y="172" class="sans" font-size="17" font-weight="700" fill="#f8fafc">sros1</text>
+      <text x="142" y="194" class="sans" font-size="12.5" font-weight="500" fill="#93c5fd">SR OS · AS 65001</text>
+    </g>
+
+    <!-- Node: sros2 -->
+    <g id="node-sros2">
+      <rect x="702" y="130" width="236" height="92" rx="12" fill="url(#grad-nokia)" stroke="#3b82f6" stroke-width="1.6"/>
+      <rect x="720" y="152" width="48" height="48" rx="11" fill="rgba(37,99,235,0.18)" stroke="rgba(96,165,250,0.45)" stroke-width="1"/>
+      <g transform="translate(724, 156)">
+        <use href="#icon-sros-pe" width="40" height="40"/>
+      </g>
+      <text x="782" y="172" class="sans" font-size="17" font-weight="700" fill="#f8fafc">sros2</text>
+      <text x="782" y="194" class="sans" font-size="12.5" font-weight="500" fill="#93c5fd">SR OS · AS 65002</text>
+    </g>
+
+    <!-- eBGP Link Anchor Dots (rendered above card borders) -->
+    <circle cx="298" cy="176" r="3.8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3"/>
+    <circle cx="702" cy="176" r="3.8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.3"/>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 2: TELEMETRY & MANAGEMENT (SUBTLE DASHED CONTAINER)            -->
+  <!-- ====================================================================== -->
+  <g id="section-telemetry">
+    <rect x="36" y="336" width="928" height="168" rx="14" fill="#0d1629" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="944" y="362" class="sans" font-size="11.5" font-weight="700" fill="#c4b5fd" letter-spacing="1.1" text-anchor="end">
+      TELEMETRY &amp; MANAGEMENT
+    </text>
+
+    <!-- Pipeline Arrows: gnmic -> kafka -> kafka-ui -->
+    <line x1="298" y1="430" x2="379" y2="430" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrow-amber)"/>
+    <text x="340" y="418" class="sans" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle">Events</text>
+
+    <line x1="618" y1="430" x2="699" y2="430" stroke="#a855f7" stroke-width="2.4" marker-end="url(#arrow-violet)"/>
+
+    <!-- Node: gnmic -->
+    <g id="node-gnmic">
+      <rect x="62" y="384" width="236" height="92" rx="12" fill="url(#grad-cyan)" stroke="#06b6d4" stroke-width="1.6"/>
+      <rect x="80" y="406" width="48" height="48" rx="11" fill="rgba(6,182,212,0.14)" stroke="rgba(34,211,238,0.45)" stroke-width="1"/>
+      <g transform="translate(85, 411) scale(0.5625)">
+        <use href="#icon-gnmic"/>
+      </g>
+      <text x="142" y="426" class="sans" font-size="17" font-weight="700" fill="#f8fafc">gnmic</text>
+      <text x="142" y="448" class="sans" font-size="12.5" font-weight="500" fill="#67e8f9">Telemetry Collector</text>
+    </g>
+
+    <!-- Node: kafka -->
+    <g id="node-kafka">
+      <rect x="382" y="384" width="236" height="92" rx="12" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.6"/>
+      <rect x="400" y="406" width="48" height="48" rx="11" fill="rgba(245,158,11,0.16)" stroke="rgba(251,191,36,0.45)" stroke-width="1"/>
+      <g transform="translate(409, 412.6) scale(1.45)">
+        <use href="#icon-kafka"/>
+      </g>
+      <text x="462" y="426" class="sans" font-size="17" font-weight="700" fill="#f8fafc">kafka</text>
+      <text x="462" y="448" class="sans" font-size="12.5" font-weight="500" fill="#fcd34d">Message Broker</text>
+    </g>
+
+    <!-- Node: kafka-ui -->
+    <g id="node-kafka-ui">
+      <rect x="702" y="384" width="236" height="92" rx="12" fill="url(#grad-violet)" stroke="#a855f7" stroke-width="1.6"/>
+      <rect x="720" y="406" width="48" height="48" rx="11" fill="rgba(168,85,247,0.16)" stroke="rgba(192,132,252,0.45)" stroke-width="1"/>
+      <g transform="translate(727.6, 412.4) scale(2.05)">
+        <use href="#icon-kafbat"/>
+      </g>
+      <text x="782" y="426" class="sans" font-size="17" font-weight="700" fill="#f8fafc">kafka-ui</text>
+      <text x="782" y="448" class="sans" font-size="12.5" font-weight="500" fill="#d8b4fe">Web UI (:8080)</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- MIDDLE CONNECTOR: gNMI STREAMING (sros1 & sros2 -> gnmic)              -->
+  <!-- ====================================================================== -->
+  <g id="gnmi-connectors" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sros1 straight down into gnmic -->
+    <line x1="180" y1="222" x2="180" y2="381" marker-end="url(#arrow-cyan)"/>
+    <!-- sros2 drops smoothly and merges into sros1 line -->
+    <path d="M 820 222 L 820 280 Q 820 292 808 292 L 180 292"/>
+  </g>
+
+  <!-- Anchor dots & merge junction -->
+  <circle cx="180" cy="222" r="3.8" fill="#22d3ee" stroke="#0f172a" stroke-width="1.3"/>
+  <circle cx="820" cy="222" r="3.8" fill="#22d3ee" stroke="#0f172a" stroke-width="1.3"/>
+  <circle cx="180" cy="292" r="4" fill="#22d3ee" stroke="#0f172a" stroke-width="1.3"/>
+
+  <!-- Centered gNMI Pill -->
+  <g id="gnmi-pill">
+    <rect x="462" y="277" width="76" height="30" rx="15" fill="#0c202e" stroke="#06b6d4" stroke-width="1.3"/>
+    <text x="500" y="296.5" class="sans" font-size="12.5" font-weight="700" fill="#67e8f9" text-anchor="middle">gNMI</text>
+  </g>
+</svg>

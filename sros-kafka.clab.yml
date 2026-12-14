@@ -1,0 +1,61 @@
+name: sros-kafka
+prefix: ""
+
+mgmt:
+  network: sros-kafka-mgmt
+  ipv4-subnet: 172.30.30.0/24
+
+topology:
+  kinds:
+    nokia_srsim:
+      image: srsim:26.10.R1
+      license: ~/licenses/srsim26.lic
+      type: sr-1
+
+  nodes:
+    sros1:
+      kind: nokia_srsim
+      mgmt-ipv4: 172.30.30.11
+      startup-config: configs/sros/sros1.partial.cfg
+
+    sros2:
+      kind: nokia_srsim
+      mgmt-ipv4: 172.30.30.12
+      startup-config: configs/sros/sros2.partial.cfg
+
+    kafka:
+      kind: linux
+      image: apache/kafka:4.4.0
+      mgmt-ipv4: 172.30.30.20
+      ports:
+        - 9092:9092
+      env:
+        KAFKA_NODE_ID: "1"
+        KAFKA_PROCESS_ROLES: "broker,controller"
+        KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+        KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9092"
+        KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092"
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT"
+        KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+
+    kafka-ui:
+      kind: linux
+      image: ghcr.io/kafbat/kafka-ui:v1.5.1
+      mgmt-ipv4: 172.30.30.21
+      ports:
+        - 8080:8080
+      env:
+        KAFKA_CLUSTERS_0_NAME: "sros-telemetry"
+        KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
+
+    gnmic:
+      kind: linux
+      image: ghcr.io/openconfig/gnmic:0.50.0
+      mgmt-ipv4: 172.30.30.22
+      binds:
+        - configs/gnmic/gnmic.yml:/app/gnmic.yml:ro
+      cmd: --config /app/gnmic.yml subscribe
+
+  links:
+    - endpoints: ["sros1:1/1/c1/1", "sros2:1/1/c1/1"]

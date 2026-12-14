@@ -1,0 +1,117 @@
+# gNMIc 0.50.0 collector configuration for Nokia SR OS -> Apache Kafka.
+# Streams native SR OS /state/... YANG paths into 4 Kafka topics.
+
+log: true
+username: admin
+password: NokiaSros1!
+# Containerlab nokia_srsim enables plaintext gRPC (allow-unsecure-connection) on port 57400.
+# If TLS is enabled on SR OS gRPC, replace insecure: true with skip-verify: true.
+insecure: true
+encoding: json_ietf
+retry: 5s
+
+targets:
+  sros1:
+    address: sros1:57400
+  sros2:
+    address: sros2:57400
+
+subscriptions:
+  port-state:
+    mode: stream
+    stream-mode: on-change
+    paths:
+      - /state/port[port-id=1/1/c1/1]/oper-state
+
+  port-stats:
+    mode: stream
+    stream-mode: sample
+    sample-interval: 5s
+    paths:
+      - /state/port[port-id=1/1/c1/1]/statistics
+
+  bgp-state:
+    mode: stream
+    stream-mode: sample
+    sample-interval: 5s
+    paths:
+      - /state/router[router-name=Base]/bgp/neighbor[ip-address=*]/statistics/session-state
+      - /state/router[router-name=Base]/bgp/neighbor[ip-address=*]/statistics/family-prefix/ipv4
+
+  system-health:
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+    paths:
+      - /state/system/cpu[sample-period=1]/system/cpu-usage
+      - /state/system/memory-pools/summary
+
+processors:
+  # Strip long YANG path prefixes from value keys so JSON payloads stay readable.
+  trim-prefixes:
+    event-strings:
+      value-names:
+        - ".*"
+      transforms:
+        - path-base:
+            apply-on: "name"
+
+  # Route each subscription to its dedicated Kafka output/topic.
+  allow-port-state:
+    event-allow:
+      condition: '.name == "port-state"'
+
+  allow-port-stats:
+    event-allow:
+      condition: '.name == "port-stats"'
+
+  allow-bgp-state:
+    event-allow:
+      condition: '.name == "bgp-state"'
+
+  allow-system-health:
+    event-allow:
+      condition: '.name == "system-health"'
+
+# Kafka outputs default to format: event and required-acks: wait-for-local.
+# split-events: true emits one JSON object per message; insert-key: true sets the Kafka key.
+outputs:
+  kafka-port-state:
+    type: kafka
+    address: kafka:29092
+    topic: sros.port-state
+    split-events: true
+    insert-key: true
+    event-processors:
+      - allow-port-state
+      - trim-prefixes
+
+  kafka-port-stats:
+    type: kafka
+    address: kafka:29092
+    topic: sros.port-stats
+    split-events: true
+    insert-key: true
+    event-processors:
+      - allow-port-stats
+      - trim-prefixes
+
+  kafka-bgp-state:
+    type: kafka
+    address: kafka:29092
+    topic: sros.bgp-state
+    split-events: true
+    insert-key: true
+    event-processors:
+      - allow-bgp-state
+      - trim-prefixes
+
+  kafka-system-health:
+    type: kafka
+    address: kafka:29092
+    topic: sros.system-health
+    split-events: true
+    insert-key: true
+    event-processors:
+      - allow-system-health
+      - trim-prefixes
