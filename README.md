@@ -1,6 +1,6 @@
 # Nokia SR OS to Kafka Streaming Telemetry Lab
 
-This Containerlab topology streams operational state and counters from two Nokia SR OS (`srsim:26.10.R1`) routers into Apache Kafka using gNMIc, and exposes the resulting topics in Kafbat Kafka UI and a terminal consumer.
+This Containerlab topology streams operational state and counters from two Nokia SR OS (`localhost/nokia/srsim:26.10.R1`) routers into Apache Kafka using gNMIc, and exposes the resulting topics in Kafbat Kafka UI and a terminal consumer.
 
 ---
 
@@ -8,7 +8,7 @@ This Containerlab topology streams operational state and counters from two Nokia
 
 ### Data Pipeline
 
-1. **Nokia SR-SIM (`sros1`, `sros2`)**: Two `sr-1` routers running `srsim:26.10.R1`, interconnected via port `1/1/c1/1` (`10.12.0.0/31`) with an eBGP session (`AS 65001` to `AS 65002`) exchanging system loopback routes (`10.0.0.1/32` and `10.0.0.2/32`). Containerlab automatically provisions the default SR-1 card/MDAs and enables gNMI on port `57400`.
+1. **Nokia SR-SIM (`sros1`, `sros2`)**: Two `sr-1` routers running `localhost/nokia/srsim:26.10.R1`, interconnected via port `1/1/c1/1` (`10.12.0.0/31`) with an eBGP session (`AS 65001` to `AS 65002`) exchanging system loopback routes (`10.0.0.1/32` and `10.0.0.2/32`). Containerlab automatically provisions the default SR-1 card/MDAs and enables gNMI on port `57400`.
 2. **gNMIc (`gnmic`)**: Connects via gNMI dial-in to `sros1:57400` and `sros2:57400` using `json_ietf` encoding, subscribes to native SR OS `/state/...` YANG paths, formats updates as gNMIc `event` JSON, trims path prefixes on value keys, and routes each subscription to a dedicated Kafka topic.
 3. **Apache Kafka (`kafka`)**: Single-node Kafka 4.4.0 broker running in KRaft mode (no ZooKeeper). Accepts producer traffic internally on `kafka:29092` and exposes an external listener on `localhost:9092`.
 4. **Consumers (`kafka-ui` and CLI)**:
@@ -27,8 +27,8 @@ All nodes attach to the `sros-kafka-mgmt` management network (`172.30.30.0/24`).
 
 | Node | Role | Image | Management IP | Exposed Host Ports |
 | :--- | :--- | :--- | :--- | :--- |
-| `sros1` | Nokia SR-1 router (`AS 65001`, loopback `10.0.0.1/32`) | `srsim:26.10.R1` | `172.30.30.11` | None (SSH/gNMI via management IP) |
-| `sros2` | Nokia SR-1 router (`AS 65002`, loopback `10.0.0.2/32`) | `srsim:26.10.R1` | `172.30.30.12` | None (SSH/gNMI via management IP) |
+| `sros1` | Nokia SR-1 router (`AS 65001`, loopback `10.0.0.1/32`) | `localhost/nokia/srsim:26.10.R1` | `172.30.30.11` | None (SSH/gNMI via management IP) |
+| `sros2` | Nokia SR-1 router (`AS 65002`, loopback `10.0.0.2/32`) | `localhost/nokia/srsim:26.10.R1` | `172.30.30.12` | None (SSH/gNMI via management IP) |
 | `kafka` | Single-node Apache Kafka broker (KRaft mode) | `apache/kafka:4.4.0` | `172.30.30.20` | `9092/tcp` |
 | `kafka-ui` | Web UI for inspecting cluster `sros-telemetry` | `ghcr.io/kafbat/kafka-ui:v1.5.1` | `172.30.30.21` | `8080/tcp` |
 | `gnmic` | gNMI telemetry collector and Kafka producer | `ghcr.io/openconfig/gnmic:0.50.0` | `172.30.30.22` | None |
@@ -38,7 +38,7 @@ All nodes attach to the `sros-kafka-mgmt` management network (`172.30.30.0/24`).
 - **Docker** with permissions to run containers.
 - **Containerlab** (`containerlab` CLI installed; `make up` and `make down` invoke it with `sudo`).
 - **GNU Make** (`make help` lists all lab targets).
-- **Nokia SR-SIM container image**: `srsim:26.10.R1` loaded in the local Docker image store.
+- **Nokia SR-SIM container image**: `localhost/nokia/srsim:26.10.R1` loaded in the local Docker image store.
 - **SR-SIM license file**: Placed at `~/licenses/srsim26.lic`.
   - `sros-kafka.clab.yml` references `~/licenses/srsim26.lic` directly so the license stays outside the repository directory. `.gitignore` also excludes `*.lic` and `clab-*/` to prevent committing license files or Containerlab runtime state.
 - **Optional**: `jq` on the host for formatted JSON output in `scripts/consume.sh` (the script falls back to raw output if `jq` is not installed).
@@ -62,15 +62,11 @@ To look up additional SR OS operational YANG paths (`/state/...`) to add to `con
 
 ### Step 1: Load the SR-SIM Image and License
 
-Because Nokia SR-SIM is licensed software, it is not pulled from a public container registry. Load the downloaded `.tar.xz` image archive into Docker, check the loaded repository/tag (Nokia SR-SIM archives typically load as `localhost/nokia/srsim:26.10.R1`), and retag it to `srsim:26.10.R1` to match `sros-kafka.clab.yml`:
+Because Nokia SR-SIM is licensed software, it is not pulled from a public container registry. Load the downloaded `.tar.xz` image archive into Docker (this loads the image as `localhost/nokia/srsim:26.10.R1`, matching `sros-kafka.clab.yml`):
 
 ```bash
 docker load -i srsim-26.10.R1.tar.xz
-docker images | grep srsim
-docker tag localhost/nokia/srsim:26.10.R1 srsim:26.10.R1
 ```
-
-If `docker load` imported the image under a different repository name, replace `localhost/nokia/srsim:26.10.R1` with the exact `REPOSITORY:TAG` printed by `docker load`.
 
 Copy your SR-SIM license file to `~/licenses/srsim26.lic` (outside the repository directory):
 
@@ -79,10 +75,10 @@ mkdir -p ~/licenses
 cp /path/to/your/srsim-license.lic ~/licenses/srsim26.lic
 ```
 
-Confirm both the Docker tag and license file are present before deploying:
+Confirm both the Docker image and license file are present before deploying:
 
 ```bash
-docker images srsim:26.10.R1
+docker images localhost/nokia/srsim:26.10.R1
 ls -l ~/licenses/srsim26.lic
 ```
 

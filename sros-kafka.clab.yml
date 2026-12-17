@@ -8,7 +8,7 @@ mgmt:
 topology:
   kinds:
     nokia_srsim:
-      image: srsim:26.10.R1
+      image: localhost/nokia/srsim:26.10.R1
       license: ~/licenses/srsim26.lic
       type: sr-1
 
